@@ -8,10 +8,14 @@ namespace ManagerActivitiesSportsSchools.Application.Service
     public class JugadorService : IJugadorService
     {
         private readonly IJugadorRepository _repository;
+        private readonly IEquipoRepository _equipoRepository;
 
-        public JugadorService(IJugadorRepository repository)
+        public JugadorService(
+            IJugadorRepository repository,
+            IEquipoRepository equipoRepository)
         {
             _repository = repository;
+            _equipoRepository = equipoRepository;
         }
 
         public async Task<List<JugadorDto>> GetAllAsync()
@@ -48,8 +52,13 @@ namespace ManagerActivitiesSportsSchools.Application.Service
             if (string.IsNullOrWhiteSpace(dto.Nombre))
                 throw new Exception("El nombre es obligatorio.");
 
-            if (dto.Edad <= 0)
-                throw new Exception("La edad debe ser mayor que cero.");
+            if (dto.Edad < 5 || dto.Edad > 100)
+                throw new Exception("La edad debe estar entre 5 y 100 años.");
+
+            var equipo = await _equipoRepository.GetByIdAsync(dto.EquipoId);
+
+            if (equipo == null)
+                throw new Exception("El equipo seleccionado no existe.");
 
             var jugador = new Jugador
             {
@@ -67,6 +76,17 @@ namespace ManagerActivitiesSportsSchools.Application.Service
 
             if (jugador == null)
                 throw new Exception("Jugador no encontrado.");
+
+            if (string.IsNullOrWhiteSpace(dto.Nombre))
+                throw new Exception("El nombre es obligatorio.");
+
+            if (dto.Edad < 5 || dto.Edad > 100)
+                throw new Exception("La edad debe estar entre 5 y 100 años.");
+
+            var equipo = await _equipoRepository.GetByIdAsync(dto.EquipoId);
+
+            if (equipo == null)
+                throw new Exception("El equipo seleccionado no existe.");
 
             jugador.Nombre = dto.Nombre;
             jugador.Edad = dto.Edad;
