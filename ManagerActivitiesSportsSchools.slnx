@@ -7,4 +7,5 @@
   </Project>
   <Project Path="ManagerActivitiesSportsSchools.Domain/ManagerActivitiesSportsSchools.Domain.csproj" Id="37123495-2f14-4874-99cd-76515536c29b" />
   <Project Path="ManagerActivitiesSportsSchools.Infrastructure/ManagerActivitiesSportsSchools.Infrastructure.csproj" Id="64754419-561d-48ba-8c60-99340749e549" />
+  <Project Path="ManagerActivitiesSportsSchools.Tests/ManagerActivitiesSportsSchools.Tests.csproj" Id="add59f93-b22d-4f4d-afbc-3b4f32ecd09e" />
 </Solution>
