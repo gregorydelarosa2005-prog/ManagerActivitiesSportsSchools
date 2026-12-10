@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 
@@ -24,17 +25,28 @@ function Equipos() {
         cargarEquipos()
     }, [])
 
+    // ==========================================
+    // CARGAR EQUIPOS
+    // ==========================================
+
     const cargarEquipos = async () => {
+
         try {
+
             setCargando(true)
 
             const response = await api.get('/Equipos')
 
             setEquipos(response.data)
 
-        } catch (error) {
+        } catch (error: any) {
 
             console.error('Error al cargar los equipos:', error)
+
+            console.error(
+                'RESPUESTA DE LA API:',
+                error.response?.data
+            )
 
         } finally {
 
@@ -42,6 +54,10 @@ function Equipos() {
 
         }
     }
+
+    // ==========================================
+    // LIMPIAR FORMULARIO
+    // ==========================================
 
     const limpiarFormulario = () => {
 
@@ -51,6 +67,10 @@ function Equipos() {
         setMostrarFormulario(false)
 
     }
+
+    // ==========================================
+    // REGISTRAR Y ACTUALIZAR EQUIPOS
+    // ==========================================
 
     const guardarEquipo = async () => {
 
@@ -83,17 +103,36 @@ function Equipos() {
                 })
 
                 alert('Equipo actualizado correctamente.')
+
             }
 
             limpiarFormulario()
 
             await cargarEquipos()
 
-        } catch (error) {
+        } catch (error: any) {
 
-            console.error('Error al guardar el equipo:', error)
+            console.error('ERROR AL GUARDAR EL EQUIPO:', error)
 
-            alert('No se pudo guardar el equipo.')
+            console.error(
+                'RESPUESTA DE LA API:',
+                error.response?.data
+            )
+
+            console.error(
+                'CÓDIGO HTTP:',
+                error.response?.status
+            )
+
+            const detalle = error.response?.data
+                ? typeof error.response.data === 'string'
+                    ? error.response.data
+                    : JSON.stringify(error.response.data)
+                : error.message || 'No se recibió respuesta del servidor.'
+
+            alert(
+                'No se pudo guardar el equipo.\n\nDetalle: ' + detalle
+            )
 
         } finally {
 
@@ -101,6 +140,10 @@ function Equipos() {
 
         }
     }
+
+    // ==========================================
+    // EDITAR EQUIPO
+    // ==========================================
 
     const editarEquipo = (equipo: Equipo) => {
 
@@ -111,7 +154,12 @@ function Equipos() {
         setCategoria(equipo.categoria)
 
         setMostrarFormulario(true)
+
     }
+
+    // ==========================================
+    // ELIMINAR EQUIPO
+    // ==========================================
 
     const eliminarEquipo = async (id: number) => {
 
@@ -131,15 +179,31 @@ function Equipos() {
 
             await cargarEquipos()
 
-        } catch (error) {
+        } catch (error: any) {
 
             console.error('Error al eliminar el equipo:', error)
 
-            alert(
-                'No se pudo eliminar el equipo. Puede que tenga jugadores asociados.'
+            console.error(
+                'RESPUESTA DE LA API:',
+                error.response?.data
             )
+
+            const detalle = error.response?.data
+                ? typeof error.response.data === 'string'
+                    ? error.response.data
+                    : JSON.stringify(error.response.data)
+                : error.message
+
+            alert(
+                'No se pudo eliminar el equipo.\n\nDetalle: ' + detalle
+            )
+
         }
     }
+
+    // ==========================================
+    // INTERFAZ
+    // ==========================================
 
     return (
 
