@@ -1,7 +1,7 @@
 import axios from 'axios'
 
 const api = axios.create({
-    baseURL: 'http://localhost:5216/api'
+    baseURL: 'https://localhost:7089/api'
 })
 
 export default api
