@@ -862,7 +862,7 @@ public void RegistrarActividad()
                 By.XPath("//button[contains(., 'Nueva actividad')]"))).Click();
 
             string nombre = "Actividad QA " + DateTime.Now.ToString("yyyyMMddHHmmss");
-            string fecha = DateTime.Now.AddDays(7).ToString("yyyy-MM-ddTHH:mm");
+            string fecha = DateTime.Now.AddDays(7).ToString("yyyy-MM-dd'T'HH:mm");
             string lugar = "Cancha de prueba QA";
             string descripcion = "Actividad registrada mediante Selenium.";
 
@@ -871,9 +871,14 @@ public void RegistrarActividad()
                 "//label[normalize-space()='Nombre']/following-sibling::input"))
                 .SendKeys(nombre);
 
-            driver.FindElement(By.XPath(
-                "//label[normalize-space()='Fecha']/following-sibling::input"))
-                .SendKeys(fecha);
+            var campoFecha = driver.FindElement(By.XPath(
+     "//label[normalize-space()='Fecha']/following-sibling::input"));
+
+            ((IJavaScriptExecutor)driver).ExecuteScript(
+                "arguments[0].value = arguments[1];" +
+                "arguments[0].dispatchEvent(new Event('input', { bubbles: true }));" +
+                "arguments[0].dispatchEvent(new Event('change', { bubbles: true }));",
+                campoFecha, fecha);
 
             driver.FindElement(By.XPath(
                 "//label[normalize-space()='Lugar']/following-sibling::input"))
@@ -887,14 +892,37 @@ public void RegistrarActividad()
             driver.FindElement(By.XPath(
                 "//button[normalize-space()='Guardar actividad']")).Click();
 
-            // Verificar que se registró
-            espera.Until(d => d.PageSource.Contains(nombre));
+            // Verificar el resultado del registro
+            try
+            {
+                espera.Until(d =>
+                {
+                    try
+                    {
+                        d.SwitchTo().Alert();
+                        return true;
+                    }
+                    catch (NoAlertPresentException)
+                    {
+                        return false;
+                    }
+                });
 
-            Assert.That(driver.PageSource, Does.Contain(nombre));
-            Assert.That(driver.PageSource, Does.Contain(lugar));
+                var alerta = driver.SwitchTo().Alert();
+                string mensaje = alerta.Text;
+                alerta.Accept();
 
-            TestContext.WriteLine("Actividad registrada correctamente.");
-            TestContext.WriteLine("Actividad: " + nombre);
+                Assert.Fail("La aplicación mostró una alerta: " + mensaje);
+            }
+            catch (WebDriverTimeoutException)
+            {
+                espera.Until(d => d.PageSource.Contains(nombre));
+
+                Assert.That(driver.PageSource, Does.Contain(nombre));
+                Assert.That(driver.PageSource, Does.Contain(lugar));
+
+                TestContext.WriteLine("Actividad registrada correctamente: " + nombre);
+            }
         }
 
 
